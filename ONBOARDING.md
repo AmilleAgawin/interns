@@ -33,8 +33,9 @@ Opencode will read your files, write code, run commands, and show you what it's 
 
 ### How to read this document more clearly
 
-This is a **Markdown** file (`.md`). To view it with proper formatting (bold text, clickable links, etc.), download a markdown viewer:
+This is a **Markdown** file (`.md`). To view it with proper formatting (bold text, clickable links, etc.):
 
+- **Use Cursor** — the file browser and Markdown preview are built in. Cursor can also run opencode directly in its terminal, letting you browse all files locally and preview `.md` files with one click (right-click → Open Preview). No separate markdown viewer needed.
 - **Any platform:** Use **VS Code** (right-click → Open with → VS Code), or install a Markdown reader like [MarkText](https://github.com/marktext/marktext), [Obsidian](https://obsidian.md), or [Typora](https://typora.io) — all work on **Mac, Windows, and Linux**
 
 Once you have one, open this file in that app to see headings, bullet points, code blocks, and links rendered cleanly.
@@ -145,11 +146,17 @@ This opens the model list. Search for **DeepSeek V4**, then press Enter.
 
 ---
 
-## 3. Cursor — a friendly GUI alternative to opencode
+## 3. Cursor — a visual companion to opencode
 
-opencode runs in your terminal. **Cursor** does the same job — an AI coding assistant — but as a full graphical app built on top of VS Code. If a terminal feels intimidating, Cursor is the gentler on-ramp; plenty of people use **both** (Cursor to read and edit code visually, opencode for scripted or headless agent runs).
+opencode runs in your terminal. **Cursor** is a full graphical app (built on VS Code) that pairs naturally with opencode. You can run opencode directly inside Cursor's integrated terminal (`Terminal → New Terminal`), giving you:
 
-**You don't have to choose right now.** Both tools open the same files in the same git repo, so switching between them costs nothing. Install Cursor if you want a visual editor; stay in opencode if the terminal already feels comfortable.
+- A **file browser** to see all files on your computer at a glance.
+- **Markdown preview** — right-click any `.md` file → **Open Preview** to view rendered docs (no separate markdown viewer needed).
+- Visual editing with Cmd+K (inline edits) while opencode handles scripted agent runs in the same project.
+
+plenty of people use **both** — Cursor to read files visually and edit, opencode for headless or multi-step agent tasks.
+
+**You don't have to choose right now.** Both tools open the same files in the same git repo, so switching between them costs nothing.
 
 ### Install Cursor
 
@@ -760,6 +767,71 @@ Sending through **Zoho Mail** — pick one path:
 
 > **Never commit credentials.** Zoho keys, refresh tokens, and the hunter.io key belong in environment variables or gitignored config (`.env*`, `.opencode/`), never in the repo — keep the skill's default draft-mode + verified-addresses-only behavior.
 
+#### Setting up Zoho Mail for outreach
+
+The outreach skills (`event-research-outreach`, `str-research-outreach`, `hotel-research-outreach`) draft and send email through Zoho Mail. You need a Zoho **app password** to let opencode send through SMTP.
+
+**Step 1 — Generate a Zoho app password:**
+
+1. Log in to [Zoho Mail](https://mail.zoho.com).
+2. Go to **Settings** (gear icon top-right) → **Mail Accounts** → **IMAP Access**.
+3. Under **App Passwords**, click **Generate** (or **Add**).
+4. Give it a name like `opencode-outreach` and click **Generate**.
+5. Copy the 16-character password (e.g. `s1L57N2j9PS7xxxx`).
+
+**Step 2 — Store the password:**
+
+Create a `.env` file in your project root:
+
+```bash
+echo 'ZOHO_APP_PASSWORD=your-16-char-password' >> .env
+```
+
+The SMTP script also needs to know your sender email. Either set it via env var:
+
+```bash
+echo 'ZOHO_SMTP_USER=bart@msg2ai.xyz' >> .env
+echo 'ZOHO_FROM=bart@msg2ai.xyz' >> .env
+```
+
+Or the defaults in `zoho_smtp_send.py` will use `bart@msg2ai.xyz`.
+
+> `.env` is gitignored — your password stays local.
+
+**Step 3 — Sign up for email verification services:**
+
+Before you can draft outreach, you need an email verification API key. The skill supports multiple services (tried in order; first available wins):
+
+| Service | Free tier | Sign-up link | What you get |
+|---|---|---|---|
+| **Abstract API** | 100 validations/month | [app.abstractapi.com](https://app.abstractapi.com/api/email-reputation/tester) | Best quality — returns deliverable/undeliverable/unknown + risk score |
+| **Hunter.io** | 25 verifications/month | [hunter.io/api-keys](https://hunter.io/api-keys) | Industry standard; also finds email patterns |
+| **Smartleads** | Varies | [smartleads.ai](https://smartleads.ai) | Good for B2B contact verification |
+
+After signing up, add the key to your `.env`:
+
+```bash
+echo 'ABSTRACT_API_KEY=your-key-here' >> .env
+```
+
+See `.env.sample` at the project root for all available variables.
+
+**Step 4 — How the skill creates drafts:**
+
+When you invoke an outreach skill (e.g. `@event-research-outreach`), it follows this flow:
+
+1. **Research** — finds targets (events, companies, contacts) and writes an analysis.
+2. **Verify** — checks each email via Abstract API (preferred), Hunter.io, or Smartleads before drafting. Invalid emails are skipped automatically.
+3. **Draft** — generates personalized HTML emails and saves them to your Zoho **Drafts** folder using IMAP.
+
+The skill **defaults to draft mode** — it will never send without your explicit `--send` instruction. Drafted emails sit in your Zoho Drafts folder where you can review and edit them before sending.
+
+You can also have opencode **delete drafts** for invalid addresses after running email validation (e.g. Abstract API). Example:
+
+> *"Validate these email addresses with the Abstract API, then delete the drafts addressed to undeliverable ones."*
+
+This uses Zoho IMAP (same app password) to search and delete drafts matching the bad addresses.
+
 ### Find community agents
 
 There is no central marketplace yet. The best sources:
@@ -1084,3 +1156,10 @@ The split is roughly: **code answers "how does it work,"** the **wiki answers "w
 | Clone the team wiki | `git clone git@github.com:RethinkLedgers/<wiki-repo>.git ~/Obsidian/Rethink-Labs` |
 | Open the CRM | [rethink-labs.twenty.com](https://rethink-labs.twenty.com) |
 | Generate Twenty API key | Twenty → Settings → APIs & Webhooks |
+| Set up Zoho app password | Zoho Mail → Settings → Mail Accounts → IMAP Access → App Passwords |
+| Copy .env template | `cp .env.sample .env` and fill in your API keys |
+| Source .env variables | `source .env` (run before tasks that need Zoho/hunter/Abstract API keys) |
+| Validate email addresses | Use Abstract API via opencode: *"validate these emails with the Abstract API"* |
+| Delete invalid drafts | Use Abstract API + IMAP: *"delete drafts to undeliverable addresses"* |
+| Sign up for Abstract API | [app.abstractapi.com](https://app.abstractapi.com/api/email-reputation/tester) — 100 free validations/month |
+| Sign up for Hunter.io | [hunter.io/api-keys](https://hunter.io/api-keys) — 25 free verifications/month |
