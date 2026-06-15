@@ -23,6 +23,7 @@
 - **Project repo(s):**
 - **Obsidian notes folder:** `40 - People/<your-name>/` in the team wiki
 - **Calendar:** link to your shared calendar (if applicable)
+- **Email verification:** emailverifier.io (`EMAIL_VERIFIER_API_KEY` in `.env`) — see main `ONBOARDING.md` § "Zoho & outreach"
 
 ## How to reach me
 
