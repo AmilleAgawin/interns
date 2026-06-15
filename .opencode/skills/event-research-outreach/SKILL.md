@@ -79,10 +79,13 @@ one-line **relevance** note: how they map to a msg2ai collaboration (partnership
 integration, conference collab, hospitality/event-tech, media/co-marketing). Use
 `references/msg2ai-positioning.md` for the product framing and links to cite.
 
-### 4. Verify the email (hunter.io) — mandatory before send
-Run `scripts/hunter_verify.sh "<email>"` (needs `HUNTER_API_KEY`). Accept only
-`deliverable` (treat `risky`/`accept_all` as draft-only, never auto-send). Record the
-result in `email_status`. See the script for the exact endpoint.
+### 4. Verify the email
+Verify each email before drafting using **emailverifier.io**:
+
+- Uses `EMAIL_VERIFIER_API_KEY` from `.env`.
+- Single verification: `curl -s "https://emailverifier.space/api/email?email=<email>&apiKey=${EMAIL_VERIFIER_API_KEY}" | jq -r '.primary_result'`
+- Accept only `"valid"`. Treat `"risky"` as draft-only (never auto-send). Skip `"invalid"` and `"unknown"`.
+- Record the result in `email_status`. Unverified or failed addresses are draft-only — never auto-send.
 
 ### 5. Draft the outreach email
 One personalized **HTML** email per qualified target:

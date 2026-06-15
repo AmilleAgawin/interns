@@ -23,11 +23,13 @@
 - **Project repo(s):**
 - **Obsidian notes folder:** `40 - People/<your-name>/` in the team wiki
 - **Calendar:** link to your shared calendar (if applicable)
+- **Email verification:** emailverifier.io (`EMAIL_VERIFIER_API_KEY` in `.env`) — see main `ONBOARDING.md` § "Zoho & outreach"
 
 ## How to reach me
 
 - **Slack:** @your-handle
 - **Email:** aima.ibrahim@msg2ai.xyz
+- **msg2ai number:** +1 415 649 2896
 - **Best hours:** e.g. "9am–5pm ET, Mon–Fri"
 
 ## Status
