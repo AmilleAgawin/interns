@@ -1,10 +1,10 @@
 # Invalid Emails
 
-Emails flagged by Abstract API or confirmed bounced via NDR.
+Emails flagged as undeliverable or risky by emailverifier.io, or confirmed bounced via NDR.
 
 ---
 
-## Abstract API — Undeliverable
+## EmailVerifier.io — Invalid
 
 gil@stays.net
 tomasz@rentlio.com
@@ -18,7 +18,7 @@ alon@turno.com
 jariko@rentresponsibly.org
 eric@tokeet.com
 
-## Abstract API — Unknown
+## EmailVerifier.io — Unknown
 
 anna@rentivo.com
 matt@bnbfinder.com.au

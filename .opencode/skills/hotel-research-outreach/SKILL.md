@@ -91,20 +91,13 @@ concierge, guest messaging, ActionNotes for hotel events/spa/conference faciliti
 AI Ambassador for on-property activations). Use
 `references/msg2ai-positioning.md` for the product framing and links to cite.
 
-### 4. Verify the email — ask the user
-Ask the user which verification service to use before drafting:
+### 4. Verify the email
+Verify each email before drafting using **emailverifier.io**:
 
-1. **Abstract API** — uses `ABSTRACT_API_KEY` from `.env`.
-   Check: `curl -s "https://emailreputation.abstractapi.com/v1/?api_key=${ABSTRACT_API_KEY}&email=<email>" | jq '.email_deliverability.status'`
-   Accept only `"deliverable"`. Others (`undeliverable`, `unknown`) → skip.
-2. **Hunter.io** — uses `HUNTER_API_KEY` from `.env`.
-   Run `../event-research-outreach/scripts/hunter_verify.sh "<email>"`. Accept only `deliverable` (treat `risky`/`accept_all` as draft-only).
-3. **Smartleads** — uses `SMARTLEADS_API_KEY` from `.env`.
-   Call their verification endpoint.
-4. **None** — skip verification. Draft all emails but mark status as `unverified`.
-
-Record the result in `email_status`. Draft-only addresses (unverified or failed) can
-never be auto-sent.
+- Uses `EMAIL_VERIFIER_API_KEY` from `.env`.
+- Single verification: `curl -s "https://emailverifier.space/api/email?email=<email>&apiKey=${EMAIL_VERIFIER_API_KEY}" | jq -r '.primary_result'`
+- Accept only `"valid"`. Treat `"risky"` as draft-only (never auto-send). Skip `"invalid"` and `"unknown"`.
+- Record the result in `email_status`. Unverified or failed addresses are draft-only — never auto-send.
 
 ### 5. Draft the outreach email
 One personalized **HTML** email per qualified target:
