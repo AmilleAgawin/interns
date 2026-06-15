@@ -754,7 +754,7 @@ Layout:
   references/zoho-setup.md        # Zoho sending options (SMTP, OAuth API, MCP)
   references/msg2ai-positioning.md
   scripts/zoho_send.py            # Zoho Mail sender (Python stdlib)
-  scripts/hunter_verify.sh        # hunter.io email verification
+  scripts/hunter_verify.sh        # (deprecated — now using emailverifier.io)
 ```
 
 Sending through **Zoho Mail** — pick one path:
@@ -765,7 +765,7 @@ Sending through **Zoho Mail** — pick one path:
 
 > Zoho's **data-center hostnames differ by region** (`.com` vs `.eu`) — use the one that matches your account.
 
-> **Never commit credentials.** Zoho keys, refresh tokens, and the hunter.io key belong in environment variables or gitignored config (`.env*`, `.opencode/`), never in the repo — keep the skill's default draft-mode + verified-addresses-only behavior.
+> **Never commit credentials.** Zoho keys, refresh tokens, and the emailverifier.io API key belong in environment variables or gitignored config (`.env*`, `.opencode/`), never in the repo — keep the skill's default draft-mode + verified-addresses-only behavior.
 
 #### Setting up Zoho Mail for outreach
 
@@ -798,37 +798,35 @@ Or the defaults in `zoho_smtp_send.py` will use `bart@msg2ai.xyz`.
 
 > `.env` is gitignored — your password stays local.
 
-**Step 3 — Sign up for email verification services:**
+**Step 3 — Sign up for email verification:**
 
-Before you can draft outreach, you need an email verification API key. The skill supports multiple services (tried in order; first available wins):
+The outreach skill uses **emailverifier.io** to check addresses before drafting. Sign up and get your API key:
 
-| Service | Free tier | Sign-up link | What you get |
-|---|---|---|---|
-| **Abstract API** | 100 validations/month | [app.abstractapi.com](https://app.abstractapi.com/api/email-reputation/tester) | Best quality — returns deliverable/undeliverable/unknown + risk score |
-| **Hunter.io** | 25 verifications/month | [hunter.io/api-keys](https://hunter.io/api-keys) | Industry standard; also finds email patterns |
-| **Smartleads** | Varies | [smartleads.ai](https://smartleads.ai) | Good for B2B contact verification |
-
-After signing up, add the key to your `.env`:
+1. Go to [app.emailverifier.io/register](https://app.emailverifier.io/register) and create a free account.
+2. Navigate to **API Keys** and copy your key (looks like `ev_xxxx...`).
+3. Add it to your `.env`:
 
 ```bash
-echo 'ABSTRACT_API_KEY=your-key-here' >> .env
+echo 'EMAIL_VERIFIER_API_KEY=ev_your-key-here' >> .env
 ```
 
 See `.env.sample` at the project root for all available variables.
+
+The API accepts only `valid` results for auto-send; `risky` addresses are draft-only; `invalid` and `unknown` are skipped.
 
 **Step 4 — How the skill creates drafts:**
 
 When you invoke an outreach skill (e.g. `@event-research-outreach`), it follows this flow:
 
 1. **Research** — finds targets (events, companies, contacts) and writes an analysis.
-2. **Verify** — checks each email via Abstract API (preferred), Hunter.io, or Smartleads before drafting. Invalid emails are skipped automatically.
+2. **Verify** — checks each email via emailverifier.io before drafting. Invalid emails are skipped automatically.
 3. **Draft** — generates personalized HTML emails and saves them to your Zoho **Drafts** folder using IMAP.
 
 The skill **defaults to draft mode** — it will never send without your explicit `--send` instruction. Drafted emails sit in your Zoho Drafts folder where you can review and edit them before sending.
 
-You can also have opencode **delete drafts** for invalid addresses after running email validation (e.g. Abstract API). Example:
+You can also have opencode **delete drafts** for invalid addresses after running email validation (e.g. via emailverifier.io). Example:
 
-> *"Validate these email addresses with the Abstract API, then delete the drafts addressed to undeliverable ones."*
+> *"Validate these email addresses with emailverifier.io, then delete the drafts addressed to invalid ones."*
 
 This uses Zoho IMAP (same app password) to search and delete drafts matching the bad addresses.
 
@@ -1158,8 +1156,7 @@ The split is roughly: **code answers "how does it work,"** the **wiki answers "w
 | Generate Twenty API key | Twenty → Settings → APIs & Webhooks |
 | Set up Zoho app password | Zoho Mail → Settings → Mail Accounts → IMAP Access → App Passwords |
 | Copy .env template | `cp .env.sample .env` and fill in your API keys |
-| Source .env variables | `source .env` (run before tasks that need Zoho/hunter/Abstract API keys) |
-| Validate email addresses | Use Abstract API via opencode: *"validate these emails with the Abstract API"* |
-| Delete invalid drafts | Use Abstract API + IMAP: *"delete drafts to undeliverable addresses"* |
-| Sign up for Abstract API | [app.abstractapi.com](https://app.abstractapi.com/api/email-reputation/tester) — 100 free validations/month |
-| Sign up for Hunter.io | [hunter.io/api-keys](https://hunter.io/api-keys) — 25 free verifications/month |
+| Source .env variables | `source .env` (run before tasks that need Zoho or emailverifier API keys) |
+| Validate email addresses | Use emailverifier.io via opencode: *"validate these emails"* |
+| Delete invalid drafts | After validation: *"delete drafts to invalid addresses"* |
+| Sign up for emailverifier.io | [app.emailverifier.io/register](https://app.emailverifier.io/register) |

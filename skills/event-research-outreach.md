@@ -23,7 +23,7 @@ short-term rentals.
   references/zoho-setup.md        # Zoho sending options (SMTP, OAuth API, MCP)
   references/msg2ai-positioning.md
   scripts/zoho_send.py            # Zoho Mail sender (Python stdlib)
-  scripts/hunter_verify.sh        # hunter.io email verification
+  scripts/hunter_verify.sh        # (deprecated — now using emailverifier.io)
 ```
 
 ## Sending through Zoho Mail — pick one path
