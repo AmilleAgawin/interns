@@ -487,6 +487,14 @@ opencode is great at *driving* git, but it cannot guess your intent. Use direct 
 
 Avoid vague prompts like "fix git" or "make a PR." Tell it the branch name, the commit message, and which files matter. Opencode will read the repo before acting if you ask it to — *"First read `src/budget.ts` and `tests/budget.test.ts`, then propose a change."*
 
+**GitHub token for `gh`:** if you want opencode to create PRs for you (e.g. `"make a PR with my latest changes"`), it needs a GitHub personal access token. Generate one at `https://github.com/settings/tokens` — click **Generate new token (classic)**, check the `repo` scope, copy it, then set it in your shell:
+
+```bash
+export GH_TOKEN="ghp_..."
+```
+
+For convenience, add the `export` line to your `~/.zshrc` so it's always available.
+
 **Safety:** never let opencode run `git push --force`, `git reset --hard`, or `rm -rf` without you understanding why. When in doubt, ask it to **show the diff** before committing.
 
 ### Your personal working folder in this repo
